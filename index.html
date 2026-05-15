@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petjada de Carboni Mundial</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+<div id="tooltip"></div>
+<header>
+  <div class="header-row">
+    <div>
+      <div class="header-eyebrow">ONG Medi Ambient &middot; Font: Our World in Data &middot; Global Carbon Project</div>
+      <h1>Petjada de <em>Carboni</em> Mundial</h1>
+      <p class="header-sub">Explorador interactiu d'emissions de CO&#x2082; per c&agrave;pita, tend&egrave;ncies temporals i relaci&oacute; amb el PIB. Dades de 198+ pa&iuml;sos &middot; 1990&ndash;2019.</p>
+    </div>
+    <div class="header-stats">
+      <div><div class="stat-val">37.9 Gt</div><div class="stat-label">CO&#x2082; global 2019</div></div>
+      <div><div class="stat-val">+61%</div><div class="stat-label">vs 1990</div></div>
+      <div><div class="stat-val">4.9 t</div><div class="stat-label">Mitjana per c&agrave;pita</div></div>
+    </div>
+  </div>
+</header>
+<nav>
+  <div class="tab active" data-tab="map">&#x1F5FA; Mapa Mundial</div>
+  <div class="tab" data-tab="trend">Tend&egrave;ncies</div>
+  <div class="tab" data-tab="scatter">CO&#x2082; vs PIB</div>
+  <div class="tab" data-tab="errors">Qualitat dades</div>
+</nav>
+<main>
+
+<div class="panel active" id="panel-map">
+  <div class="section-header">
+    <div class="section-title">Emissions de CO&#x2082; per pa&iacute;s &middot; 2019</div>
+    <span class="section-badge">Interactiu &mdash; zoom &middot; hover &middot; clic</span>
+  </div>
+  <div class="map-layout">
+    <div class="map-wrap">
+      <svg id="world-map"></svg>
+      <div class="map-controls">
+        <button class="map-btn" id="zoom-in">+</button>
+        <button class="map-btn" id="zoom-out">&minus;</button>
+        <button class="map-btn" id="zoom-reset">&#x2299;</button>
+      </div>
+    </div>
+    <div class="map-sidebar">
+      <div class="metric-selector">
+        <div class="selector-label">M&egrave;trica del mapa</div>
+        <button class="metric-btn active" data-metric="co2_pc">CO&#x2082; per c&agrave;pita (t)</button>
+        <button class="metric-btn" data-metric="co2">CO&#x2082; total (Mt)</button>
+        <button class="metric-btn" data-metric="share">% emissions globals</button>
+      </div>
+      <div class="legend-box">
+        <div class="legend-title">Escala de color</div>
+        <div class="legend-gradient"></div>
+        <div class="legend-labels"><span id="leg-min">0</span><span id="leg-mid">10 t</span><span id="leg-max">39 t</span></div>
+      </div>
+      <div class="country-card">
+        <div class="country-card-title">Clica un pa&iacute;s</div>
+        <div class="country-name-display" id="cc-name">&mdash;</div>
+        <div class="country-stat"><span class="cs-label">CO&#x2082;/c&agrave;pita</span><span class="cs-value" id="cc-pc">&mdash;</span></div>
+        <div class="country-stat"><span class="cs-label">CO&#x2082; total</span><span class="cs-value" id="cc-co2">&mdash;</span></div>
+        <div class="country-stat"><span class="cs-label">% global</span><span class="cs-value" id="cc-share">&mdash;</span></div>
+        <div class="country-stat"><span class="cs-label">Poblaci&oacute;</span><span class="cs-value" id="cc-pop">&mdash;</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="panel-trend">
+  <div class="section-header">
+    <div class="section-title">Tend&egrave;ncies d'emissions &middot; 1990&ndash;2019</div>
+    <span class="section-badge">Top 15 emissors totals</span>
+  </div>
+  <div class="trend-layout">
+    <div class="country-list">
+      <div class="cl-header">Selecciona pa&iuml;sos</div>
+      <div id="trend-country-list"></div>
+    </div>
+    <div class="chart-wrap"><svg id="trend-chart" style="width:100%;height:400px"></svg></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-scatter">
+  <div class="section-header">
+    <div class="section-title">CO&#x2082; per c&agrave;pita vs PIB per c&agrave;pita &middot; 2016</div>
+    <span class="section-badge">157 pa&iuml;sos &middot; mida = CO&#x2082; total</span>
+  </div>
+  <div class="scatter-wrap">
+    <div class="scatter-controls">
+      <span class="selector-label" style="margin:0">Escala PIB:</span>
+      <div class="scale-toggle">
+        <button class="scale-btn active" data-scale="log">Logar&iacute;tmica</button>
+        <button class="scale-btn" data-scale="linear">Lineal</button>
+      </div>
+      <span class="scatter-info">Mida del cercle = CO&#x2082; total &middot; Passar el ratol&iacute; per detalls</span>
+    </div>
+    <svg id="scatter-chart" style="width:100%;height:480px"></svg>
+  </div>
+</div>
+
+<div class="panel" id="panel-errors">
+  <div class="section-header">
+    <div class="section-title">Exploraci&oacute; i qualitat de les dades</div>
+    <span class="section-badge">Metodologia</span>
+  </div>
+  <div class="errors-grid">
+    <div class="error-card">
+      <div class="error-card-title">&#x26A0; Errors de format detectats</div>
+      <div class="error-item"><span class="error-badge">CR&Iacute;TIC</span>Columnes num&egrave;riques (co2, co2_per_capita, gdp&hellip;) emmagatzemades com a text (dtype: object).<div class="error-fix">&#x2713; Soluci&oacute;: conversi&oacute; amb pd.to_numeric(), errors='coerce'</div></div>
+      <div class="error-item"><span class="error-badge">CR&Iacute;TIC</span>Valors nuls codificats com a strings "Null" i "Na" a la columna gdp.<div class="error-fix">&#x2713; Soluci&oacute;: replace({'Null':None,'Na':None}) abans de la conversi&oacute;</div></div>
+      <div class="error-item"><span class="error-badge">GREU</span>Any err&ograve;ni: fila de Vene&ccedil;uela amb year=1 (probable error tipogr&agrave;fic per 2001).<div class="error-fix">&#x2713; Soluci&oacute;: correcci&oacute; manual a year=2001</div></div>
+    </div>
+    <div class="error-card">
+      <div class="error-card-title">&#x26A0; Valors at&iacute;pics (outliers)</div>
+      <div class="error-item"><span class="error-badge">GREU</span>Valors negatius a co2_per_capita: B&egrave;lgica &minus;124t, Gr&egrave;cia &minus;40t, Xina &minus;7t. Impossibles f&iacute;sicament.<div class="error-fix">&#x2713; Soluci&oacute;: substitu&iuml;ts per NaN i exclosos del mapa</div></div>
+      <div class="error-item"><span class="error-badge">INFO</span>Qatar: 38.6t CO&#x2082;/c&agrave;pita (m&agrave;xim mundial). Verificat: plausible per pa&iacute;s petroler. <div class="error-fix">&#x2192; Valor mantingut (dada real confirmada)</div></div>
+      <div class="error-item"><span class="error-badge">INFO</span>Codis ISO no est&agrave;ndard: OWID_KOS (Kosovo). Tractat com a territori v&agrave;lid.</div>
+    </div>
+    <div class="error-card">
+      <div class="error-card-title">&#x26A0; Dades incompletes</div>
+      <div class="error-item"><span class="error-badge">GREU</span>Columna gdp: zero dades per 2017&ndash;2019. &Uacute;ltima disponible &eacute;s 2016.<div class="error-fix">&#x2192; Gr&agrave;fic de dispersi&oacute; usa 2016 (indicat expl&iacute;citament)</div></div>
+      <div class="error-item"><span class="error-badge">INFO</span>Entrades sense iso_code v&agrave;lid: &agrave;rees agregades ("North America", "South America", etc.).<div class="error-fix">&#x2713; Soluci&oacute;: filtrades del mapa i an&agrave;lisi per pa&iacute;s</div></div>
+      <div class="error-item"><span class="error-badge">INFO</span>856 valors nuls a co2_per_capita en tot el dataset. Concentrats a anys anteriors a 1950.</div>
+    </div>
+    <div class="error-card">
+      <div class="error-card-title">&#x1F4CA; Estad&iacute;stica descriptiva &middot; 2019</div>
+      <div class="error-item">N = 198 pa&iuml;sos amb dades v&agrave;lides de CO&#x2082;/c&agrave;pita</div>
+      <div class="error-item">M&iacute;nim: ~0.02 t (Mali, Txad&hellip;) &middot; M&agrave;xim: 38.6 t (Qatar)</div>
+      <div class="error-item">Mitjana: ~4.9 t &middot; Mediana: ~3.1 t &middot; Desv. est.: ~5.8 t</div>
+      <div class="error-item">Distribuci&oacute; fortament esbiaixada a la dreta: pocs pa&iuml;sos emeten molt per sobre de la mitjana</div>
+      <div class="error-item"><span class="error-badge">FONT</span>Our World in Data &middot; Global Carbon Project &middot; UN Population Division</div>
+    </div>
+  </div>
+</div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="co2_explorer.js"></script>
+</body>
+</html>
